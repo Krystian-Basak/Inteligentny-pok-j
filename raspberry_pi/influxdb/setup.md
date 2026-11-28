@@ -68,6 +68,46 @@ SHOW DATABASES
 SHOW RETENTION POLICIES ON "komora"
 SHOW USERS
 ```
+## Integracja z Telegrafem
+
+Przeplyw danych:
+
+Symulator ESP32 -> Mosquitto -> Telegraf -> InfluxDB
+
+- Temat MQTT: `komora/telemetry`
+- Format wiadomosci: JSON
+- Interwal pomiarowy: 5 sekund
+- Serwer InfluxDB: `http://127.0.0.1:8086`
+- Baza danych: `komora`
+- Konto zapisu: `telegraf_iot`
+
+Konfiguracja Telegrafa:
+`/etc/telegraf/telegraf.conf`
+
+Szablon bez hasla:
+`raspberry_pi/telegraf/telegraf.conf`
+
+### Napotkany problem
+
+Telegraf probowal komunikowac sie z InfluxDB przez HTTPS,
+podczas gdy serwer obslugiwal HTTP.
+
+Komunikat:
+`http: server gave HTTP response to HTTPS client`
+
+Rozwiazanie:
+Zmiana adresu wyjscia Telegrafa na
+`http://127.0.0.1:8086` i restart uslugi.
+
+### Weryfikacja zapisu
+
+W konsoli InfluxDB po zalogowaniu:
+
+```sql
+USE komora
+SHOW MEASUREMENTS
+SELECT * FROM "komora" ORDER BY time DESC LIMIT 5
+```
 
 ## Status
 
@@ -77,6 +117,6 @@ SHOW USERS
 - [x] Retencja 30 dni
 - [x] Utworzenie użytkowników
 - [x] Włączenie uwierzytelniania
-- [ ] Podłączenie Telegrafa
-- [ ] Test zapisu pomiarów
+- [x] Podłączenie Telegrafa
+- [x] Test zapisu pomiarów
 - [ ] Podłączenie Grafany
