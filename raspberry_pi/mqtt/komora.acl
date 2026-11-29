@@ -1,0 +1,3 @@
+user esp32_iot
+topic write komora/dane_telemetryczne
+topic write komora/status
